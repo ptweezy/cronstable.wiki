@@ -17,7 +17,7 @@ deadline derived from `executionTimeout`; on expiry it is cancelled, and
 `killTimeout` controls the SIGTERM-then-SIGKILL escalation used during any
 cancellation.
 
-The SIGTERM-then-SIGKILL escalation is the POSIX behaviour. On Windows there
+The SIGTERM-then-SIGKILL escalation is the POSIX behavior. On Windows there
 are no POSIX signals, so both steps call `TerminateProcess` (an immediate,
 ungraceful stop); `killTimeout` still bounds the wait, but the
 terminate-then-kill escalation is effectively moot because the outcome is the
@@ -27,7 +27,7 @@ same hard kill. See [Running on Windows](Running-on-Windows).
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `concurrencyPolicy` | enum: `Allow`, `Forbid`, `Replace` | `Allow` | Behaviour when a launch is requested while another instance of the same job is still running. |
+| `concurrencyPolicy` | enum: `Allow`, `Forbid`, `Replace` | `Allow` | Behavior when a launch is requested while another instance of the same job is still running. |
 | `executionTimeout` | float (seconds, `> 0` when set) | none (`null`) | Maximum wall-clock duration of a single run. On expiry the run is cancelled and assigned return code `-100`. |
 | `killTimeout` | float (seconds, `>= 0`) | `30` | When a run is cancelled, seconds to wait after SIGTERM before sending SIGKILL (POSIX); on Windows both calls map to `TerminateProcess`, so `killTimeout` only bounds the wait before the same hard kill. See [Running on Windows](Running-on-Windows). |
 
@@ -85,7 +85,7 @@ outgoing instance. This flag changes how the finished run is reaped:
 - The replaced run is **not** treated as a failure: `_handle_finished_job`
   returns early when `replaced` is set, logging
   `Job <name> was replaced by a newer instance`.
-- Because it is not a failure, it is **not reported** (no Mail/Sentry/Shell
+- Because it is not a failure, it is **not reported** (no Mail/Sentry/Shell/Webhook
   reporters fire for it) and it does **not** trigger
   [retries](Failure-Detection-and-Retries). `cancel()` itself does not set a
   return code, so whatever value the run's own `wait()` task happened to record
@@ -111,8 +111,6 @@ jobs:
 
 `executionTimeout` bounds the wall-clock duration of a single run. It is unset
 by default (`null`), meaning a run may take arbitrarily long.
-
-> (new in version 0.4)
 
 ### Deadline mechanism
 
@@ -180,7 +178,7 @@ expiry and by `concurrencyPolicy: Replace`. The sequence is:
 escalation; a child can trap SIGTERM to clean up). On Windows both
 `terminate()` and `kill()` call `TerminateProcess`, an immediate ungraceful
 stop in which the child is *not* notified to clean up, so the escalation is
-effectively moot — `killTimeout` still bounds the wait, but the result is the
+effectively moot: `killTimeout` still bounds the wait, but the result is the
 same hard kill. See [Running on Windows](Running-on-Windows).
 
 `killTimeout` defaults to `30` seconds and must be `>= 0`. A value of `0` is
@@ -188,7 +186,7 @@ valid and means SIGKILL is sent almost immediately after SIGTERM (the
 `asyncio.wait_for` with a zero timeout gives the process essentially no grace
 period). The SIGTERM/SIGKILL escalation is POSIX-specific: on Windows both
 `terminate()` and `kill()` map to `TerminateProcess`, an immediate hard kill in
-which the child is not notified, so the escalation is moot — `killTimeout` still
+which the child is not notified, so the escalation is moot: `killTimeout` still
 bounds the wait, but the outcome is the same hard kill.
 
 `killTimeout` gives a job time to flush buffers and clean up after being asked
@@ -214,7 +212,7 @@ jobs:
     killTimeout: 0.5   # SIGKILL 0.5s after the (ignored) SIGTERM
 ```
 
-This example demonstrates POSIX-only behaviour (a shell trapping SIGTERM). On
+This example demonstrates POSIX-only behavior (a shell trapping SIGTERM). On
 Windows there is no signal to trap; the job would be hard-killed via
 `TerminateProcess` regardless, so the trap and the SIGTERM/SIGKILL timing it
 illustrates do not apply. See [Running on Windows](Running-on-Windows).
