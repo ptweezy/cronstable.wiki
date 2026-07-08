@@ -1,8 +1,8 @@
 # Installation
 
 This page covers every way to install yacron2: the published container image,
-`pip`, `pipx`, Homebrew, and the self-contained PyInstaller binaries. It documents
-the Python and platform requirements, the runtime dependencies, the exact binary
+`pip`, `pipx`, and the self-contained PyInstaller binaries. It documents the
+Python and platform requirements, the runtime dependencies, the exact binary
 release assets, and the writable-and-executable temp-directory requirement that
 applies to the standalone binary only. yacron2 runs natively on
 Windows in addition to Linux and macOS; see [Running on Windows](Running-on-Windows)
@@ -46,16 +46,13 @@ minimal/slim images that do not include the system tz data. See
 | Container image | `ghcr.io/ptweezy/yacron2` | Yes (in-image interpreter) | No |
 | pip | PyPI (`yacron2`) | No (uses your interpreter) | No |
 | pipx | PyPI (`yacron2`) | No (uses your interpreter) | No |
-| Homebrew | `ptweezy/tap` (release binary) | Yes (embedded) | **Yes** |
 | Standalone binary | GitHub Releases | Yes (embedded) | **Yes** |
 
-The standalone binary self-extracts at startup and therefore needs a writable
-and executable temp directory (see
+Only the standalone binary self-extracts at startup and therefore needs a
+writable and executable temp directory (see
 [Standalone binary temp-directory requirement](#standalone-binary-temp-directory-requirement)).
-The Homebrew install delivers that same self-extracting binary, so the same note
-applies (though an ordinary macOS/Linux machine already satisfies it). The image
-and the `pip`/`pipx` installs run yacron2 as a normal Python package with the
-interpreter on disk and never self-extract.
+The image and the `pip`/`pipx` installs run yacron2 as a normal Python package
+with the interpreter on disk and never self-extract.
 
 ## Run with Docker
 
@@ -159,33 +156,6 @@ pipx install yacron2
 
 pipx still requires a supported Python (3.10 or newer) available to build the
 isolated environment.
-
-## Install using Homebrew
-
-On macOS or Linux, install from the yacron2
-[Homebrew tap](https://github.com/ptweezy/homebrew-tap):
-
-```shell
-brew install ptweezy/tap/yacron2
-```
-
-The formula serves the same self-contained release binary as a direct download,
-so there is no Python or compile step. On macOS it installs the Developer ID
-signed and notarized build for your CPU (Apple Silicon or Intel); on Linux it
-installs the glibc `amd64`/`arm64` binary. Upgrade later with
-`brew upgrade yacron2`.
-
-The tap tracks releases automatically: the release workflow re-renders and pushes
-`Formula/yacron2.rb` on every published version, so `brew upgrade` picks up new
-releases with no manual step.
-
-Because Homebrew installs the standalone binary, its self-extraction behavior
-applies too: at startup it unpacks its embedded runtime into a temporary
-directory, which on an ordinary macOS or Linux machine is already writable and
-executable. See
-[Standalone binary temp-directory requirement](#standalone-binary-temp-directory-requirement)
-for the read-only-filesystem caveat, which does not apply to a normal Homebrew
-install.
 
 ## Install using a binary
 
