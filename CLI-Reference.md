@@ -99,21 +99,21 @@ The argument may be a single file or a directory:
 
 The default is the platform default configuration path (`DEFAULT_CONFIG_PATH`
 from `cronstable/platform.py`; see the preceding footnote for the per-platform
-values). The condition
-`args.config == DEFAULT_CONFIG_PATH and not os.path.exists(args.config)`
-triggers the special case. If the configuration argument equals the platform
-default and that path does not exist, cronstable prints the following to stderr
-(with the resolved default filled in), prints the usage help, and exits `1`:
+values). When `-c` is omitted and nothing exists at that default path,
+cronstable treats the run as a fresh install rather than an error: it prints
+the following to stdout (with the resolved default filled in), prints the
+usage help, and exits `0`:
 
 ```
-cronstable error: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
+cronstable: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
 ```
 
-Because the check compares the argument value (not whether `-c` was supplied),
-it fires both when `-c` is omitted and when you pass `-c` set to the platform
-default explicitly. For any other non-existent path passed with `-c`, you
-instead get the generic configuration-error path (a logged
-`Configuration error: ...` and exit `1`).
+The special case applies only when `-c` is omitted. Any path passed with `-c`,
+the platform default included, is an explicit request: when it does not exist
+you get the generic configuration-error path (a logged
+`Configuration error: ...` and exit `1`). `Restart=on-failure` units and
+container restart policies depend on that failure exit when a configuration
+volume is not mounted.
 
 #### The `init` subcommand
 

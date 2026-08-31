@@ -10,14 +10,14 @@ involved. For full option semantics, see the
 
 ### "configuration file not found"
 
-**Symptom.** cronstable exits immediately with (the resolved default path filled
-in):
+**Symptom.** A bare `cronstable` (no `-c`) prints, with the resolved default
+path filled in:
 
 ```text
-cronstable error: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
+cronstable: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
 ```
 
-followed by the argument help, and exit code `1`.
+followed by the argument help, and exits `0`.
 
 **Cause.** `__main__.py` defaults `-c`/`--config` to a platform-specific
 `CONFIG_DEFAULT = platform.DEFAULT_CONFIG_PATH`. On POSIX that is
@@ -26,19 +26,19 @@ directory holds configuration, otherwise `%APPDATA%\cronstable` (for example
 `C:\Users\<you>\AppData\Roaming\cronstable`, falling back to the user profile `~`
 if `APPDATA` is unset).
 
-When that default is in effect *and* the path does not exist
-(`args.config == CONFIG_DEFAULT and not os.path.exists(args.config)`), cronstable
-prints the error and exits before constructing the scheduler. The not-found special
-case keys off the *platform default value*, not the literal string
-`/etc/cronstable.d`. See [running on Windows](Running-on-Windows).
+When `-c` is omitted and nothing exists at that default, there is nothing to
+schedule and no path was named that could be wrong, so cronstable prints the
+hint and exits `0` before constructing the scheduler. See
+[running on Windows](Running-on-Windows).
 
 **Fix.** Run `cronstable init` (optionally with a target directory) to create the
 directory with a commented starter file, or create it yourself and place
 `*.yaml`/`*.yml` files in it, or pass an explicit path with `-c FILE-OR-DIR` (a
 single file or a directory). See the [command-line reference](CLI-Reference).
 
-The error text appears only for the *default* path. An explicit `-c` pointing at
-a missing file instead surfaces as a `ConfigError` (see the next entry).
+The hint appears only when `-c` is omitted. An explicit `-c` pointing at a
+missing path, the platform default included, instead surfaces as a
+`ConfigError` (see the next entry).
 
 ### "Configuration error" / a missing or unreadable explicit config file
 

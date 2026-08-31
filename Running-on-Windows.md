@@ -268,21 +268,21 @@ refuses it beside `/grant`. Both commands need an elevated prompt.
 
 ### "Configuration file not found" applies to this path
 
-There is a special-case exit for a missing **default** configuration path. If
-the `-c` argument is left at the platform default and that path does not
-exist, cronstable prints the following to stderr (with the resolved default
-path filled in), prints the usage help, and exits `1`:
+There is a special-case exit for a bare launch. When `-c` is omitted and
+nothing exists at the platform default path given earlier, cronstable prints
+the following to stdout (with the resolved default path filled in), prints
+the usage help, and exits `0`:
 
 ```text
-cronstable error: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
+cronstable: configuration file not found at the default location (<default path>). Run `cronstable init` to create a starter configuration there, or point -c/--config at an existing file or directory.
 ```
 
-This check keys off the **platform default value**, not the literal string
-`/etc/cronstable.d`. On Windows it therefore fires when the directory does not
-exist and `-c` resolves to the platform default given earlier,
-whether you omit `-c` or pass that path explicitly. If you pass any *other*
-non-existent path with `-c`, you get the generic configuration-error path
-instead: a logged `Configuration error: ...` and exit `1`.
+The special case applies only to an omitted `-c`. Any path you pass with
+`-c`, the platform default included, takes the
+generic configuration-error path when it does not exist: a logged
+`Configuration error: ...` and exit `1`. The Windows service host always
+passes `-c`, so a service whose configuration directory is gone stops with
+an error rather than a clean exit.
 
 See the [command-line reference](CLI-Reference) for the full argument and
 exit-code reference, and [troubleshooting and FAQ](Troubleshooting) for the
