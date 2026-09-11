@@ -1377,11 +1377,12 @@ calendar feeds to anyone, while start/cancel/pause, DAG trigger and backfill,
 approval decisions, device pairing, `/shutdown`, and `/mcp` all still require
 the operator token.
 
-Four limits are fixed in the code, and no setting relaxes them:
+The anonymous scope grant has four fixed limits (the separate opt-in
+`publicDemo` policy below can add narrowly bounded sample actions):
 
 - Only **`view`** may be granted. The config schema rejects `control` and
-  `approve` at parse time, so a daemon cannot be configured into anonymous
-  mutation, and the other validators never have to reason about one.
+  `approve` at parse time. Public mutation requires the separate, explicit
+  `publicDemo` resource allowlist below.
 - At least one token must also be configured. A daemon with no tokens installs
   no auth middleware, so *every* request already holds every scope, and an
   anonymous grant there would look like a restriction while restricting
@@ -1407,7 +1408,47 @@ dashboard already keys on this. On an anonymous instance it skips the token
 prompt entirely, badges itself **view only**, and hides the action buttons a
 visitor cannot use, while an operator can still enter a token to elevate.
 
-The startup log always names the grant, so an operator can grep for it:
+### Interactive sample access (`web.publicDemo`)
+
+A disposable, single-node demo can additionally grant anonymous viewers and
+view-only tokens bounded controls on named jobs and workflows:
+
+```yaml
+  # Inside web, alongside anonymousScopes: [view] and authTokens.
+  publicDemo:
+    jobs:
+      - restore-drill
+      - sensor-sweep
+    dags:
+      - firmware-rollout
+```
+
+Job start/cancel/pause/resume and workflow trigger/approval are allowed only
+for listed resources. Administrative routes, pairing, MCP, backfill and
+unlisted resources stay forbidden. Normal control/approve tokens retain
+their permissions; never publish one as a demo credential. A public view-only
+token remains safe to bundle in a client of this disposable instance.
+
+Visitor starts share a ten-second cooldown; all mutations share a one-second
+cooldown, across tokens and IPs. Busy responses are 429 with Retry-After.
+Only one active workflow run can be started by visitors per workflow; a
+second returns 409. These limits are local to the daemon, and `publicDemo`
+rejects clustered configs. A listener rebuild resets cooldowns, while the
+active-workflow check reads durable run history across restarts.
+
+Visitor pauses always expire after 60 seconds, with fixed demo notes and
+attribution. Approval attribution is also fixed; arbitrary visitor text is
+not published on the board. Bodies are limited to 2 KiB. Allowlisted commands
+must have no run-scoped secrets, executionTimeout at most 60 seconds, and
+jobs must use Forbid or Replace concurrency. Use only reviewed, disposable
+sample commands: these guardrails do not sandbox command execution.
+
+`/whoami` reports effective `control` (and `approve` when workflows are
+listed) with `allScopes: false`. Actions remain subject to the allowlist.
+See [the demo deployment](../example/demo-instance/README.md) for lightweight
+examples and its private cleanup of abandoned approval gates.
+
+The startup log always names an anonymous grant, so an operator can grep for it:
 
 ```text
 web: requiring bearer-token authentication (1 token; anonymous requests granted scopes: view)
