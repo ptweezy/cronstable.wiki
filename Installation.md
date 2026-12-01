@@ -25,7 +25,7 @@ Installing the `cronstable` distribution pulls in the following, taken from
 | --- | --- |
 | `strictyaml` | `>=1.7.3,<2` |
 | `aiohttp` | `>=3.14.4,<4` |
-| `sentry-sdk` | `>=2.8.0,<3` |
+| `sentry-sdk` | `>=2.8.0,<4` |
 | `aiosmtplib` | `>=5.1.3,<6` |
 | `jinja2` | `>=3.1.6,<4` |
 | `tzdata` | `>=2024.1` |
@@ -129,7 +129,7 @@ also available explicitly as `-debian`:
 | `-ubuntu` | `ubuntu:26.04` | 3.14 | Ubuntu LTS userland. |
 | `-rhel` | UBI 10 (`ubi-minimal`) | 3.12 | Red Hat base for RHEL / OpenShift. |
 | `-fedora` | `fedora:45` | 3.15 | Leading-edge RPM userland. |
-| `-opensuse` | `opensuse/leap:16.0` | 3.13 | SUSE / SLES family. |
+| `-opensuse` | `opensuse/leap:16.1` | 3.13 | SUSE / SLES family. |
 | `-amazonlinux` | `amazonlinux:2023` | 3.11 | AWS-centric deployments. |
 | `-distroless` | `gcr.io/distroless/python3-debian13` | 3.13 | No shell or package manager; minimal attack surface. |
 
